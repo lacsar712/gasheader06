@@ -40,7 +40,11 @@ func (BodyValidator) Validate(it Item) error {
 	return nil
 }
 
+// ApplyValidated 煤气总管阀组侧注记：开度目标超上限等校验失败时，
+// 此前 _ = v.Validate(it) 吞掉 err 仍 Commit 写指令表；现拦截 err 并上浮，不落指令表。
 func ApplyValidated(v Validator, s Store, it Item) error {
-	_ = v.Validate(it)
+	if err := v.Validate(it); err != nil {
+		return fmt.Errorf("gasheader valve-group: %w", err)
+	}
 	return s.Commit(it)
 }
